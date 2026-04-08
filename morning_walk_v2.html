@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>아침 걷기 챌린지</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#2563EB; --blue-d:#1D4ED8; --blue-l:#EFF6FF;
+  --green:#059669; --green-d:#047857; --green-l:#ECFDF5;
+  --amber:#D97706; --amber-l:#FFFBEB;
+  --red:#DC2626; --red-l:#FEF2F2;
+  --gray:#9CA3AF; --gray-l:#F3F4F6; --gray-m:#E5E7EB;
+  --text:#111827; --muted:#6B7280;
+  --white:#fff; --r:14px; --rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;font-family:'Nunito',sans-serif;background:#EEF2FF;color:var(--text)}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 32px}
+
+.screen{width:100%;max-width:400px;display:none;flex-direction:column;gap:12px;animation:up .25s ease}
+.screen.active{display:flex}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.app-header{text-align:center;padding:12px 0 6px}
+.logo-wrap{width:62px;height:62px;background:var(--blue);border-radius:18px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.logo-wrap svg{width:34px;height:34px;fill:white}
+.app-title{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.app-sub{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+
+.card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--gray-m);padding:16px}
+.card-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+
+.fl{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:5px}
+.fg{margin-bottom:12px}
+.fg:last-child{margin-bottom:0}
+.row{display:flex;gap:8px}
+select,input[type=text],input[type=url]{
+  width:100%;padding:12px 13px;font-size:15px;font-family:'Nunito',sans-serif;font-weight:700;
+  border-radius:var(--rs);border:1.5px solid var(--gray-m);background:var(--gray-l);
+  color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:var(--white)}
+
+.btn{width:100%;padding:15px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;
+  border:none;border-radius:var(--rs);cursor:pointer;transition:all .15s;letter-spacing:-.2px}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:var(--blue);color:white;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.btn-blue:hover{background:var(--blue-d)}
+.btn-green{background:var(--green);color:white;box-shadow:0 4px 14px rgba(5,150,105,.3)}
+.btn-green:hover{background:var(--green-d)}
+.btn-gray{background:var(--gray-l);color:var(--gray);cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--gray-m);font-size:13px;padding:10px}
+.btn-outline:hover{background:var(--gray-l)}
+
+.user-badge{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--blue);flex-shrink:0;border:2px solid rgba(37,99,235,.15)}
+.u-name{font-size:16px;font-weight:900}
+.u-class{font-size:13px;color:var(--muted);font-weight:600}
+.u-date{margin-left:auto;font-size:11px;color:var(--muted);font-weight:700;text-align:right;line-height:1.5}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-box{background:var(--white);border-radius:var(--rs);border:1.5px solid var(--gray-m);padding:12px;text-align:center}
+.stat-lbl{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-num{font-size:30px;font-weight:900;color:var(--text);line-height:1.1;margin:2px 0;letter-spacing:-1px}
+.stat-unit{font-size:11px;color:var(--muted);font-weight:700}
+.stat-box.highlight .stat-num{color:var(--green)}
+
+.prog-item{margin-bottom:12px}
+.prog-item:last-child{margin-bottom:0}
+.prog-h{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-n{font-size:13px;font-weight:700}
+.prog-v{font-size:12px;font-weight:700;color:var(--muted)}
+.prog-track{height:10px;background:var(--gray-l);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;background:var(--blue);transition:width .35s ease}
+.prog-fill.done{background:var(--green)}
+
+.cond-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.cond-pill{padding:8px 4px;border-radius:99px;font-size:11px;font-weight:800;text-align:center;background:var(--gray-l);color:var(--gray);border:1.5px solid var(--gray-m);transition:all .3s;line-height:1.4}
+.cond-pill.ok{background:var(--green-l);color:var(--green);border-color:#A7F3D0}
+.cond-pill.partial{background:var(--amber-l);color:var(--amber);border-color:#FCD34D}
+
+.walk-btns{display:flex;gap:10px}
+.walk-btns .btn{flex:1;padding:17px 10px;font-size:15px}
+
+.status-bar{text-align:center;font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;min-height:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+.info-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.tag-gps{background:var(--blue-l);color:var(--blue)}
+.tag-step{background:#F3F0FF;color:#7C3AED}
+.tag-sim{background:var(--amber-l);color:var(--amber)}
+
+/* RECEIPT */
+.receipt{background:var(--white);border-radius:var(--r);border:2px dashed var(--gray-m);padding:20px}
+.receipt-top{text-align:center;padding-bottom:14px;margin-bottom:14px;border-bottom:2px dashed var(--gray-m)}
+.r-emoji{font-size:42px;display:block;margin-bottom:6px}
+.r-title{font-size:20px;font-weight:900;letter-spacing:-.5px}
+.r-date-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px}
+.r-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-m)}
+.r-row:last-child{border-bottom:none}
+.r-key{font-size:13px;color:var(--muted);font-weight:600}
+.r-val{font-size:14px;font-weight:800}
+.r-big{background:var(--green-l);border-radius:var(--rs);padding:14px;text-align:center;margin-top:12px}
+.rb-lbl{font-size:11px;font-weight:800;color:var(--green)}
+.rb-num{font-size:42px;font-weight:900;color:var(--green);letter-spacing:-2px;line-height:1.1}
+.rb-unit{font-size:13px;font-weight:700;color:#059669aa}
+.r-method{font-size:12px;font-weight:700;text-align:center;margin-top:10px;padding:7px;border-radius:var(--rs);background:var(--blue-l);color:var(--blue)}
+.stamp{text-align:center;margin-top:14px;padding-top:14px;border-top:2px dashed var(--gray-m)}
+.stamp-badge{display:inline-block;padding:6px 22px;border:2.5px solid var(--green);border-radius:99px;font-size:14px;font-weight:800;color:var(--green)}
+
+.sync-msg{text-align:center;font-size:13px;font-weight:700;padding:10px 14px;border-radius:var(--rs);margin-top:4px}
+.sync-ok{background:var(--green-l);color:var(--green)}
+.sync-err{background:var(--red-l);color:var(--red)}
+.sync-wait{background:var(--blue-l);color:var(--blue)}
+
+/* SETUP */
+.notice{background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:var(--rs);padding:12px;font-size:12px;font-weight:600;color:#92400E;line-height:1.7}
+.notice strong{font-weight:800}
+.code-block{background:#1E1E2E;border-radius:var(--rs);padding:14px}
+.code-block pre{font-size:10.5px;color:#A8D8A8;white-space:pre-wrap;line-height:1.7;font-family:monospace;cursor:pointer}
+.code-hint{font-size:10px;color:#555;margin-top:6px;font-family:monospace;text-align:right}
+.link-hint{text-align:center;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;margin-top:-2px}
+
+/* GITHUB GUIDE */
+.step-list{counter-reset:step}
+.step-item{display:flex;gap:10px;margin-bottom:10px;font-size:13px;font-weight:600;line-height:1.6}
+.step-item:last-child{margin-bottom:0}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--blue);color:white;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== 설정 화면 ===== -->
+<div class="screen active" id="screen-setup">
+  <div class="app-header">
+    <div class="logo-wrap"><svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg></div>
+    <div class="app-title">아침 걷기 챌린지</div>
+    <div class="app-sub">⚙️ 선생님 초기 설정</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📡 QR코드로 학생 배포하기</div>
+    <div class="step-item"><div class="step-num">1</div><div>이 파일(<code>morning_walk.html</code>)을 <strong>GitHub</strong>에 올립니다</div></div>
+    <div class="step-item"><div class="step-num">2</div><div>저장소 Settings → Pages → Branch: main 저장<br>→ <code>https://[아이디].github.io/[저장소명]/morning_walk.html</code> URL 생성</div></div>
+    <div class="step-item"><div class="step-num">3</div><div>그 URL로 <strong>QR코드</strong> 생성 (qr.io, qr-code-generator.com 등 무료)<br>→ 학생들이 스캔하면 바로 사용 가능! ✅</div></div>
+    <div class="step-item" style="margin-top:4px"><div class="step-num" style="background:var(--amber)">!</div><div style="color:var(--amber)">HTTPS 필수 (GPS·센서 권한 요구 조건) — GitHub Pages는 자동으로 HTTPS 제공</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Google Sheets 연동 설정</div>
+    <div class="fg">
+      <div class="fl">Apps Script 웹 앱 URL</div>
+      <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." />
+    </div>
+    <div class="notice">
+      📋 <strong>Apps Script 설정 방법:</strong><br>
+      구글 스프레드시트 → 확장 프로그램 → Apps Script<br>
+      아래 코드 붙여넣기 → 저장 → 배포 → 새 배포<br>
+      유형: <strong>웹 앱</strong> / 액세스: <strong>모든 사용자</strong> → URL 복사
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:8px;font-family:monospace">Apps Script 코드 (클릭하면 복사)</div>
+    <pre id="scriptCode" onclick="copyScript()"></pre>
+    <div class="code-hint">↑ 클릭하면 클립보드에 복사됩니다</div>
+  </div>
+
+  <button class="btn btn-blue" onclick="saveSetup()">설정 저장하고 시작</button>
+  <div class="link-hint" onclick="skipSetup()">URL 없이 시작 (시트 저장 기능 없음)</div>
+</div>
+
+<!-- ===== 로그인 화면 ===== -->
+<div class="screen" id="screen-login">
+  <div class="app-header">
+    <div class="logo-wrap"><svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg></div>
+    <div class="app-title">아침 걷기 챌린지</div>
+    <div class="app-sub">500보 or 500m · 5분의 기적 🏃</div>
+  </div>
+
+  <div class="card">
+    <div class="fg">
+      <div class="fl">학년 · 반</div>
+      <div class="row">
+        <select id="grade" style="flex:1"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option></select>
+        <select id="classNum" style="flex:1"><option value="">반</option><option>1반</option><option>2반</option><option>3반</option><option>4반</option></select>
+      </div>
+    </div>
+    <div class="fg">
+      <div class="fl">이름</div>
+      <input type="text" id="nameInput" placeholder="이름을 입력하세요" maxlength="10"/>
+    </div>
+  </div>
+
+  <button class="btn btn-blue" onclick="doLogin()">시작하기 →</button>
+  <div class="link-hint" onclick="goSetup()">⚙️ 관리자 설정</div>
+</div>
+
+<!-- ===== 걷기 화면 ===== -->
+<div class="screen" id="screen-walk">
+  <div class="app-header" style="padding-bottom:2px">
+    <div class="app-title">아침 걷기 챌린지</div>
+  </div>
+
+  <div class="card">
+    <div class="user-badge">
+      <div class="avatar" id="avatarEl"></div>
+      <div><div class="u-name" id="userNameEl"></div><div class="u-class" id="userClassEl"></div></div>
+      <div class="u-date" id="dateEl"></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box" id="statStep">
+      <div class="stat-lbl">👟 걸음 수</div>
+      <div class="stat-num" id="stepCount">0</div>
+      <div class="stat-unit">보</div>
+    </div>
+    <div class="stat-box" id="statDist">
+      <div class="stat-lbl">📍 이동 거리</div>
+      <div class="stat-num" id="distCount">0</div>
+      <div class="stat-unit">m</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-lbl">⏱ 경과 시간</div>
+      <div class="stat-num" id="elapsedTime">0:00</div>
+      <div class="stat-unit">분 : 초</div>
+    </div>
+    <div class="stat-box" id="statMode">
+      <div class="stat-lbl">측정 방식</div>
+      <div style="margin-top:6px" id="modeTag"><span class="info-tag tag-sim">대기 중</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="prog-item">
+      <div class="prog-h"><span class="prog-n">⏱ 시간 (5분)</span><span class="prog-v" id="timeProg">0초</span></div>
+      <div class="prog-track"><div class="prog-fill" id="timeBar" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-h"><span class="prog-n">👟 걸음 수 (500보)</span><span class="prog-v" id="stepProg">0보</span></div>
+      <div class="prog-track"><div class="prog-fill" id="stepBar" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-h"><span class="prog-n">📍 이동 거리 (500m)</span><span class="prog-v" id="distProg">0m</span></div>
+      <div class="prog-track"><div class="prog-fill" id="distBar" style="width:0%"></div></div>
+    </div>
+    <div class="cond-grid">
+      <div class="cond-pill" id="pill-time">5분 미경과</div>
+      <div class="cond-pill" id="pill-step">500보 미달</div>
+      <div class="cond-pill" id="pill-dist">500m 미달</div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--muted);text-align:center;margin-top:8px">
+      ✅ 완료 조건: 5분 경과 + (500보 <strong>또는</strong> 500m 이동)
+    </div>
+  </div>
+
+  <div id="sensorNotice" style="display:none;text-align:center"></div>
+
+  <div class="walk-btns">
+    <button class="btn btn-blue" id="startBtn" onclick="startWalk()">걷기 시작</button>
+    <button class="btn btn-gray" id="doneBtn" onclick="doneWalk()">걷기 완료</button>
+  </div>
+  <div class="status-bar" id="statusBar"></div>
+</div>
+
+<!-- ===== 결과 화면 ===== -->
+<div class="screen" id="screen-result">
+  <div class="app-header" style="padding-bottom:2px">
+    <div class="app-title">아침 걷기 챌린지</div>
+  </div>
+
+  <div class="receipt">
+    <div class="receipt-top">
+      <span class="r-emoji">🏅</span>
+      <div class="r-title">걷기 완료 기록증</div>
+      <div class="r-date-txt" id="r-date"></div>
+    </div>
+    <div class="r-row"><span class="r-key">이름</span><span class="r-val" id="r-name"></span></div>
+    <div class="r-row"><span class="r-key">학년 · 반</span><span class="r-val" id="r-class"></span></div>
+    <div class="r-row"><span class="r-key">걷기 시작</span><span class="r-val" id="r-start"></span></div>
+    <div class="r-row"><span class="r-key">걷기 완료</span><span class="r-val" id="r-end"></span></div>
+    <div class="r-row"><span class="r-key">총 소요 시간</span><span class="r-val" id="r-duration"></span></div>
+    <div class="r-row"><span class="r-key">이동 거리</span><span class="r-val" id="r-dist"></span></div>
+    <div class="r-big">
+      <div class="rb-lbl">총 걸음 수</div>
+      <div class="rb-num" id="r-steps"></div>
+      <div class="rb-unit">보</div>
+    </div>
+    <div class="r-method" id="r-method"></div>
+    <div class="stamp"><div class="stamp-badge">✔ 미션 완료</div></div>
+  </div>
+
+  <div id="syncMsg" style="display:none"></div>
+  <button class="btn btn-blue" onclick="resetAll()">다시 기록하기</button>
+  <div class="link-hint" onclick="goSetup()">⚙️ 관리자 설정</div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+const STEP_TARGET=500, DIST_TARGET=500, TIME_TARGET=300;
+const SCRIPT_CODE=`function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['날짜','이름','학년반','시작시간','완료시간','소요시간','걸음수','이동거리(m)','달성방식','타임스탬프']);
+      sheet.getRange(1,1,1,10).setFontWeight('bold').setBackground('#4285F4').setFontColor('white');
+    }
+    sheet.appendRow([
+      data.date, data.name, data.classInfo,
+      data.startTime, data.endTime, data.duration,
+      data.steps, data.distance, data.method, data.timestamp
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'error',msg:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({status:'ok'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+document.getElementById('scriptCode').textContent = SCRIPT_CODE;
+
+function copyScript(){
+  navigator.clipboard.writeText(SCRIPT_CODE)
+    .then(()=>alert('✅ 코드 복사 완료!\nApps Script에 붙여넣기 하세요.'))
+    .catch(()=>alert('복사 실패 — 직접 선택해서 복사해주세요.'));
+}
+
+let scriptUrl='', userName='', userClass='';
+let startTime=null, endTime=null;
+let steps=0, elapsed=0, distance=0;
+let timerInt=null, simInt=null, watchId=null;
+let lastAcc=null, stepCool=false, walkOn=false;
+let lastPos=null, achieveMethod='';
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goSetup(){show('screen-setup');}
+
+function saveSetup(){
+  const url=document.getElementById('scriptUrl').value.trim();
+  if(!url||!url.startsWith('https://script.google.com')){alert('올바른 Apps Script URL을 입력해주세요.');return;}
+  scriptUrl=url;
+  try{localStorage.setItem('walkUrl',url);}catch(e){}
+  show('screen-login');
+}
+function skipSetup(){scriptUrl='';show('screen-login');}
+
+function doLogin(){
+  const g=document.getElementById('grade').value;
+  const c=document.getElementById('classNum').value;
+  const n=document.getElementById('nameInput').value.trim();
+  if(!g||!c||!n){alert('학년, 반, 이름을 모두 입력해주세요!');return;}
+  userClass=g+' '+c; userName=n;
+  document.getElementById('avatarEl').textContent=n.charAt(0);
+  document.getElementById('userNameEl').textContent=n;
+  document.getElementById('userClassEl').textContent=userClass;
+  const now=new Date();
+  document.getElementById('dateEl').innerHTML=now.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+'<br>'+now.toLocaleDateString('ko-KR',{weekday:'long'});
+  show('screen-walk');
+}
+
+/* ── 걷기 시작 ── */
+function startWalk(){
+  if(walkOn) return;
+  walkOn=true; startTime=new Date();
+  steps=0; elapsed=0; distance=0; lastPos=null; achieveMethod='';
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('startBtn').style.opacity='.4';
+  document.getElementById('statusBar').innerHTML='<span class="dot"></span> 걷기 기록 중...';
+  timerInt=setInterval(()=>{elapsed++;updateUI();},1000);
+  initMotion();
+  initGPS();
+  updateUI();
+}
+
+/* ── 가속도 센서 ── */
+function initMotion(){
+  if(typeof DeviceMotionEvent==='undefined'){return;}
+  const start=()=>{
+    window.addEventListener('devicemotion',onMotion);
+    setTag('step');
+    document.getElementById('sensorNotice').style.display='none';
+  };
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().then(s=>{if(s==='granted')start();}).catch(()=>{});
+  } else if('ontouchstart' in window){
+    start();
+  }
+}
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;
+  if(!a)return;
+  const mag=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);
+  if(!lastAcc){lastAcc=mag;return;}
+  const d=Math.abs(mag-lastAcc);
+  lastAcc=mag;
+  if(d>2.5&&!stepCool&&walkOn){steps++;stepCool=true;setTimeout(()=>stepCool=false,320);updateUI();}
+}
+
+/* ── GPS 위치 ── */
+function initGPS(){
+  if(!navigator.geolocation){showGPSNote('GPS 미지원 기기');return;}
+  const opts={enableHighAccuracy:true,maximumAge:3000,timeout:10000};
+  watchId=navigator.geolocation.watchPosition(onPos,onPosErr,opts);
+  setTag('gps');
+}
+function onPos(pos){
+  const {latitude:lat,longitude:lng,accuracy}=pos.coords;
+  if(accuracy>30){return;}  // 정확도 낮으면 무시 (30m 이하만 사용)
+  if(lastPos){
+    const d=haversine(lastPos.lat,lastPos.lng,lat,lng);
+    if(d<50){  // 50m 이상 변화만 누적 (오차 필터)
+      distance+=d;
+    } else if(d<200){
+      distance+=d;
+    }
+    // 200m 이상 점프는 GPS 오류로 무시
+  }
+  lastPos={lat,lng};
+  updateUI();
+}
+function onPosErr(err){
+  if(err.code===1){showGPSNote('위치 권한 거부됨 — 걸음 수로만 측정');}
+  else{showGPSNote('GPS 신호 약함 — 걸음 수로만 측정');}
+}
+function showGPSNote(msg){
+  const el=document.getElementById('sensorNotice');
+  el.style.display='block';
+  el.innerHTML=`<span class="info-tag tag-sim">⚠️ ${msg}</span>`;
+}
+function setTag(mode){
+  const el=document.getElementById('modeTag');
+  if(mode==='gps')el.innerHTML='<span class="info-tag tag-gps">📍 GPS 추적</span>';
+  else if(mode==='step')el.innerHTML='<span class="info-tag tag-step">👟 만보계</span>';
+  else el.innerHTML='<span class="info-tag tag-sim">⚡ 시뮬</span>';
+}
+
+/* ── Haversine 거리 계산 (미터) ── */
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+/* ── UI 업데이트 ── */
+function updateUI(){
+  document.getElementById('stepCount').textContent=steps;
+  document.getElementById('distCount').textContent=Math.round(distance);
+
+  const m=Math.floor(elapsed/60),s=elapsed%60;
+  document.getElementById('elapsedTime').textContent=m+':'+String(s).padStart(2,'0');
+
+  const sp=Math.min(steps/STEP_TARGET*100,100);
+  const tp=Math.min(elapsed/TIME_TARGET*100,100);
+  const dp=Math.min(distance/DIST_TARGET*100,100);
+
+  document.getElementById('stepBar').style.width=sp+'%';
+  document.getElementById('timeBar').style.width=tp+'%';
+  document.getElementById('distBar').style.width=dp+'%';
+  document.getElementById('stepProg').textContent=steps+'보';
+  document.getElementById('timeProg').textContent=m+'분 '+s+'초';
+  document.getElementById('distProg').textContent=Math.round(distance)+'m';
+
+  const stepOk=steps>=STEP_TARGET;
+  const timeOk=elapsed>=TIME_TARGET;
+  const distOk=distance>=DIST_TARGET;
+  const motionOk=stepOk||distOk;
+
+  const pt=document.getElementById('pill-time');
+  const ps=document.getElementById('pill-step');
+  const pd=document.getElementById('pill-dist');
+
+  pt.textContent=timeOk?'✔ 5분 경과!':m+'분 '+s+'초';
+  pt.className='cond-pill'+(timeOk?' ok':'');
+
+  ps.textContent=stepOk?'✔ 500보!':steps+'보';
+  ps.className='cond-pill'+(stepOk?' ok':(steps>0?' partial':''));
+
+  pd.textContent=distOk?'✔ 500m!':Math.round(distance)+'m';
+  pd.className='cond-pill'+(distOk?' ok':(distance>0?' partial':''));
+
+  if(stepOk)document.getElementById('stepBar').classList.add('done');
+  if(timeOk)document.getElementById('timeBar').classList.add('done');
+  if(distOk)document.getElementById('distBar').classList.add('done');
+
+  const allOk=timeOk&&motionOk;
+  const db=document.getElementById('doneBtn');
+  if(allOk){db.className='btn btn-green';db.disabled=false;}
+
+  // 달성 방식 기록
+  if(allOk&&!achieveMethod){
+    if(stepOk&&distOk)achieveMethod='걸음수+GPS';
+    else if(stepOk)achieveMethod='걸음수 달성';
+    else achieveMethod='GPS 거리 달성';
+  }
+}
+
+/* ── 걷기 완료 ── */
+function doneWalk(){
+  const db=document.getElementById('doneBtn');
+  if(!db.classList.contains('btn-green'))return;
+  endTime=new Date();
+  clearInterval(timerInt); clearInterval(simInt);
+  if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+  window.removeEventListener('devicemotion',onMotion);
+  walkOn=false;
+
+  const fmt=d=>d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const dur=Math.round((endTime-startTime)/1000);
+  const dm=Math.floor(dur/60),ds=dur%60;
+  const distM=Math.round(distance);
+
+  document.getElementById('r-date').textContent=endTime.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  document.getElementById('r-name').textContent=userName;
+  document.getElementById('r-class').textContent=userClass;
+  document.getElementById('r-start').textContent=fmt(startTime);
+  document.getElementById('r-end').textContent=fmt(endTime);
+  document.getElementById('r-duration').textContent=dm+'분 '+ds+'초';
+  document.getElementById('r-dist').textContent=distM+'m';
+  document.getElementById('r-steps').textContent=steps;
+  document.getElementById('r-method').textContent='달성 방식: '+achieveMethod;
+
+  show('screen-result');
+  saveToSheets(dm,ds,distM);
+}
+
+/* ── Google Sheets 저장 ── */
+function saveToSheets(dm,ds,distM){
+  if(!scriptUrl)return;
+  const sm=document.getElementById('syncMsg');
+  sm.style.display='block';
+  sm.className='sync-msg sync-wait';
+  sm.textContent='⏳ 구글 시트에 저장 중...';
+
+  const payload={
+    date:endTime.toLocaleDateString('ko-KR'),
+    name:userName,
+    classInfo:userClass,
+    startTime:startTime.toLocaleTimeString('ko-KR'),
+    endTime:endTime.toLocaleTimeString('ko-KR'),
+    duration:dm+'분 '+ds+'초',
+    steps,
+    distance:distM,
+    method:achieveMethod,
+    timestamp:endTime.toISOString()
+  };
+
+  fetch(scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(()=>{sm.className='sync-msg sync-ok';sm.textContent='✅ 구글 시트에 저장 완료!';})
+    .catch(()=>{sm.className='sync-msg sync-err';sm.textContent='❌ 저장 실패 — 네트워크를 확인해주세요';});
+}
+
+/* ── 초기화 ── */
+function resetAll(){
+  clearInterval(timerInt);clearInterval(simInt);
+  if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+  window.removeEventListener('devicemotion',onMotion);
+  walkOn=false;lastPos=null;lastAcc=null;steps=0;elapsed=0;distance=0;achieveMethod='';
+
+  const sb=document.getElementById('startBtn');
+  sb.disabled=false;sb.style.opacity='1';
+  const db=document.getElementById('doneBtn');
+  db.className='btn btn-gray';db.disabled=true;
+  document.getElementById('statusBar').innerHTML='';
+  document.getElementById('sensorNotice').style.display='none';
+  document.getElementById('modeTag').innerHTML='<span class="info-tag tag-sim">대기 중</span>';
+  document.getElementById('stepCount').textContent='0';
+  document.getElementById('distCount').textContent='0';
+  document.getElementById('elapsedTime').textContent='0:00';
+  ['stepBar','timeBar','distBar'].forEach(id=>{const e=document.getElementById(id);e.style.width='0%';e.classList.remove('done');});
+  document.getElementById('stepProg').textContent='0보';
+  document.getElementById('timeProg').textContent='0분 0초';
+  document.getElementById('distProg').textContent='0m';
+  ['pill-time','pill-step','pill-dist'].forEach((id,i)=>{const e=document.getElementById(id);e.className='cond-pill';e.textContent=['5분 미경과','500보 미달','500m 미달'][i];});
+  document.getElementById('syncMsg').style.display='none';
+  show('screen-walk');
+}
+
+/* ── 저장된 URL 불러오기 ── */
+try{
+  const saved=localStorage.getItem('walkUrl');
+  if(saved){scriptUrl=saved;document.getElementById('scriptUrl').value=saved;show('screen-login');}
+}catch(e){}
+</script>
+</body>
+</html>
